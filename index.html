@@ -132,10 +132,10 @@
       background: rgba(16, 185, 129, 0.08);
       border: 1px solid rgba(52, 211, 153, 0.25);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .check-row {
       display: flex; align-items: center; gap: 8px;
@@ -143,6 +143,10 @@
     }
     .check-row input[type="checkbox"] {
       accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer;
+    }
+    .mesh-slider-wrap {
+      padding-left: 23px;
+      margin-top: -4px;
     }
 
     .btn-download {
@@ -213,7 +217,7 @@
             <input type="text" id="dateInput">
           </div>
           <div>
-            <span class="field-label">Warna Teks</span>
+            <span class="field-label">Warna Teks &amp; Garis</span>
             <div class="color-wrap">
               <input type="color" id="colorInput" value="#ef4444">
               <span id="colorHex" class="mono-val" style="color:#cbd5e1">#EF4444</span>
@@ -239,7 +243,7 @@
         </div>
 
         <div class="field">
-          <div class="flex-between"><span class="field-label" style="margin:0">Transparansi (Opacity)</span><span id="opacityVal" class="mono-val">35%</span></div>
+          <div class="flex-between"><span class="field-label" style="margin:0">Transparansi Teks</span><span id="opacityVal" class="mono-val">35%</span></div>
           <input type="range" id="opacityInput" min="10" max="90" value="35">
         </div>
 
@@ -257,17 +261,27 @@
       <!-- Lapisan Anti-AI -->
       <div class="anti-ai-box">
         <span class="section-title" style="margin:0; color:var(--emerald)">4. Proteksi Anti-AI / Anti-Edit</span>
+
         <label class="check-row">
           <input type="checkbox" id="meshCheck" checked>
           <span>Jaring Garis Guilloché (bikin AI bingung)</span>
         </label>
+        <div class="mesh-slider-wrap" id="meshOpacityControl">
+          <div class="flex-between" style="margin-bottom:2px">
+            <span class="field-label" style="margin:0; font-size:11px">Transparansi Garis</span>
+            <span id="meshOpacityVal" class="mono-val" style="font-size:11px">25%</span>
+          </div>
+          <input type="range" id="meshOpacityInput" min="5" max="90" value="25">
+        </div>
+
         <label class="check-row">
           <input type="checkbox" id="noiseCheck" checked>
           <span>Noise / Grain Halus (anti clone-stamp)</span>
         </label>
+
         <label class="check-row">
-          <input type="checkbox" id="blendCheck" checked>
-          <span>Campur Warna (sulit diseleksi Photoshop)</span>
+          <input type="checkbox" id="blendCheck">
+          <span>Campur Warna Ekstrem (ubah warna jadi kontras)</span>
         </label>
       </div>
 
@@ -313,6 +327,9 @@
       gapVal: document.getElementById('gapVal'),
       gapControl: document.getElementById('gapControl'),
       meshCheck: document.getElementById('meshCheck'),
+      meshOpacityControl: document.getElementById('meshOpacityControl'),
+      meshOpacityInput: document.getElementById('meshOpacityInput'),
+      meshOpacityVal: document.getElementById('meshOpacityVal'),
       noiseCheck: document.getElementById('noiseCheck'),
       blendCheck: document.getElementById('blendCheck'),
       downloadBtn: document.getElementById('downloadBtn'),
@@ -354,9 +371,9 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    function drawGuillocheMesh(w, h, colorHex, opacity, scale) {
+    function drawGuillocheMesh(w, h, colorHex, meshOpacity, scale) {
       ctx.save();
-      ctx.strokeStyle = hexToRgba(colorHex, Math.min(0.45, opacity * 0.7));
+      ctx.strokeStyle = hexToRgba(colorHex, meshOpacity);
       ctx.lineWidth = Math.max(1, 1.2 * scale);
       const step = Math.max(24, 38 * scale);
 
@@ -402,22 +419,20 @@
       const scale = Math.max(w, h) / 1000;
       const fontSize = Math.round(Number(els.sizeInput.value) * scale);
       const opacity = Number(els.opacityInput.value) / 100;
+      const meshOpacity = Number(els.meshOpacityInput.value) / 100;
       const angleRad = (Number(els.angleInput.value) * Math.PI) / 180;
       const color = hexToRgba(els.colorInput.value, opacity);
       const mode = els.modeSelect.value;
       const gap = Math.round(Number(els.gapInput.value) * scale);
 
-      // Lapisan 1: Noise halus (merusak pola clone stamp AI)
       if (els.noiseCheck.checked) {
         drawAntiAiNoise(w, h);
       }
 
-      // Lapisan 2: Jaring garis bergelombang (Guilloche)
       if (els.meshCheck.checked) {
-        drawGuillocheMesh(w, h, els.colorInput.value, opacity, scale);
+        drawGuillocheMesh(w, h, els.colorInput.value, meshOpacity, scale);
       }
 
-      // Lapisan 3: Teks Watermark (+ opsi blending warna)
       ctx.save();
       ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
       ctx.fillStyle = color;
@@ -458,15 +473,17 @@
       els.purposeInput, els.dateInput, els.colorInput,
       els.modeSelect, els.sizeInput, els.opacityInput,
       els.angleInput, els.gapInput,
-      els.meshCheck, els.noiseCheck, els.blendCheck
+      els.meshCheck, els.meshOpacityInput, els.noiseCheck, els.blendCheck
     ].forEach(el => {
       el.addEventListener('input', () => {
         els.colorHex.textContent = els.colorInput.value.toUpperCase();
         els.sizeVal.textContent = `${els.sizeInput.value}px`;
         els.opacityVal.textContent = `${els.opacityInput.value}%`;
+        els.meshOpacityVal.textContent = `${els.meshOpacityInput.value}%`;
         els.angleVal.textContent = `${els.angleInput.value}°`;
         els.gapVal.textContent = `${els.gapInput.value}px`;
         els.gapControl.style.display = els.modeSelect.value === 'tile' ? 'block' : 'none';
+        els.meshOpacityControl.style.display = els.meshCheck.checked ? 'block' : 'none';
         renderWatermark();
       });
     });
