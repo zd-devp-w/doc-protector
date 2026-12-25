@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KTP Watermark Protector — 100% Offline</title>
+  <title>Document Protector — 100% Offline</title>
   <style>
     :root {
       --bg-body: #090d16;
@@ -167,7 +167,7 @@
           </svg>
         </div>
         <div>
-          <h1>KTP Watermark Protector</h1>
+          <h1>Document Protector</h1>
           <p>100% Offline &amp; Lokal · Tidak Ada Data yang Diunggah</p>
         </div>
       </div>
@@ -400,7 +400,7 @@
       if (!currentImage) return;
       const link = document.createElement('a');
       const safeName = els.purposeInput.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20) || 'watermark';
-      link.download = `ktp-aman-${safeName}.png`;
+      link.download = `document-aman-${safeName}.png`;
       link.href = els.canvas.toDataURL('image/png', 1.0);
       link.click();
     });
