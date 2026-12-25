@@ -7,16 +7,55 @@
   <style>
     :root {
       --bg-body: #090d16;
+      --bg-header: rgba(15, 23, 42, 0.85);
       --bg-card: #0f172a;
       --bg-input: #090d16;
       --border: #1e293b;
-      --border-hover: #34d399;
+      --border-input: #334155;
       --text-main: #e2e8f0;
+      --text-heading: #ffffff;
       --text-muted: #94a3b8;
       --text-dim: #64748b;
+      --text-soft: #cbd5e1;
       --emerald: #34d399;
       --emerald-btn: #10b981;
+      --emerald-btn-text: #022c22;
+      --emerald-bg: rgba(16, 185, 129, 0.08);
+      --emerald-border: rgba(52, 211, 153, 0.25);
       --cyan: #22d3ee;
+      --cyan-bg: rgba(34, 211, 238, 0.1);
+      --cyan-border: rgba(34, 211, 238, 0.25);
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      --upload-bg: rgba(9, 13, 22, 0.6);
+      --disabled-bg: #1e293b;
+    }
+
+    /* Otomatis ikut Light Mode sistem Android/PC */
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-body: #f1f5f9;
+        --bg-header: rgba(255, 255, 255, 0.9);
+        --bg-card: #ffffff;
+        --bg-input: #f8fafc;
+        --border: #e2e8f0;
+        --border-input: #cbd5e1;
+        --text-main: #0f172a;
+        --text-heading: #0f172a;
+        --text-muted: #475569;
+        --text-dim: #64748b;
+        --text-soft: #334155;
+        --emerald: #059669;
+        --emerald-btn: #10b981;
+        --emerald-btn-text: #ffffff;
+        --emerald-bg: rgba(16, 185, 129, 0.08);
+        --emerald-border: rgba(5, 150, 105, 0.28);
+        --cyan: #0891b2;
+        --cyan-bg: rgba(8, 145, 178, 0.1);
+        --cyan-border: rgba(8, 145, 178, 0.25);
+        --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        --upload-bg: #f8fafc;
+        --disabled-bg: #cbd5e1;
+      }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,14 +68,16 @@
       display: flex;
       flex-direction: column;
       line-height: 1.4;
+      transition: background-color 0.2s, color 0.2s;
     }
 
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
+      background: var(--bg-header);
       position: sticky;
       top: 0;
       z-index: 10;
+      backdrop-filter: blur(8px);
     }
     .header-inner {
       max-width: 1152px;
@@ -50,17 +91,17 @@
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 36px; height: 36px; border-radius: 10px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
       display: flex; align-items: center; justify-content: center;
       color: var(--emerald); flex-shrink: 0;
     }
-    .brand h1 { font-size: 16px; font-weight: 700; color: #fff; }
+    .brand h1 { font-size: 16px; font-weight: 700; color: var(--text-heading); }
     .brand p { font-size: 11px; color: var(--emerald); font-weight: 500; }
     .badge {
       font-size: 12px; font-weight: 500; color: var(--cyan);
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.25);
+      background: var(--cyan-bg);
+      border: 1px solid var(--cyan-border);
       padding: 4px 10px; border-radius: 999px;
       display: inline-flex; align-items: center; gap: 6px;
       white-space: nowrap;
@@ -81,7 +122,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      box-shadow: var(--shadow);
     }
 
     .panel-controls { display: flex; flex-direction: column; gap: 16px; }
@@ -94,13 +135,13 @@
 
     .upload-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      height: 92px; border: 2px dashed #334155; border-radius: 12px;
-      background: rgba(9, 13, 22, 0.6); cursor: pointer; text-align: center;
+      height: 92px; border: 2px dashed var(--border-input); border-radius: 12px;
+      background: var(--upload-bg); cursor: pointer; text-align: center;
       padding: 12px; transition: border-color 0.2s;
     }
     .upload-box:hover { border-color: var(--emerald); }
     .upload-box svg { width: 24px; height: 24px; color: var(--text-dim); margin-bottom: 4px; }
-    .upload-box span { font-size: 12px; color: #cbd5e1; font-weight: 500; word-break: break-all; }
+    .upload-box span { font-size: 12px; color: var(--text-soft); font-weight: 500; word-break: break-all; }
 
     .field { margin-bottom: 12px; }
     .field:last-child { margin-bottom: 0; }
@@ -109,8 +150,8 @@
     .flex-between { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 
     input[type="text"], select {
-      width: 100%; background: var(--bg-input); border: 1px solid #334155;
-      color: #fff; font-size: 13px; border-radius: 8px; padding: 8px 10px;
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-input);
+      color: var(--text-heading); font-size: 13px; border-radius: 8px; padding: 8px 10px;
       outline: none; transition: border-color 0.2s;
     }
     input[type="text"]:focus, select:focus { border-color: var(--emerald); }
@@ -118,7 +159,7 @@
 
     .color-wrap {
       display: flex; align-items: center; gap: 8px;
-      background: var(--bg-input); border: 1px solid #334155;
+      background: var(--bg-input); border: 1px solid var(--border-input);
       border-radius: 8px; padding: 4px 8px; height: 35px;
     }
     input[type="color"] {
@@ -129,8 +170,8 @@
     input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
 
     .anti-ai-box {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(52, 211, 153, 0.25);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
       border-radius: 10px;
       padding: 12px;
       display: flex;
@@ -139,24 +180,24 @@
     }
     .check-row {
       display: flex; align-items: center; gap: 8px;
-      font-size: 12px; color: #cbd5e1; cursor: pointer; user-select: none;
+      font-size: 12px; color: var(--text-soft); cursor: pointer; user-select: none;
     }
     .check-row input[type="checkbox"] {
       accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer;
     }
     .mesh-slider-wrap {
-      padding-left: 23px;
+      padding-inline-start: 23px;
       margin-top: -4px;
     }
 
     .btn-download {
       width: 100%; padding: 11px 16px; border-radius: 12px; border: 0;
-      background: var(--emerald-btn); color: #022c22; font-weight: 700; font-size: 14px;
+      background: var(--emerald-btn); color: var(--emerald-btn-text); font-weight: 700; font-size: 14px;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      cursor: pointer; transition: background 0.2s;
+      cursor: pointer; transition: opacity 0.2s, background 0.2s;
     }
-    .btn-download:hover:not(:disabled) { background: var(--emerald); }
-    .btn-download:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
+    .btn-download:hover:not(:disabled) { opacity: 0.9; }
+    .btn-download:disabled { background: var(--disabled-bg); color: var(--text-dim); cursor: not-allowed; }
 
     .preview-card { display: flex; flex-direction: column; min-height: 400px; }
     .preview-stage {
@@ -167,7 +208,7 @@
     .empty-state { text-align: center; max-width: 340px; padding: 20px; }
     .empty-state p { font-size: 14px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
     .empty-state small { font-size: 12px; color: var(--text-dim); }
-    canvas { max-width: 100%; max-height: 68vh; border-radius: 8px; object-fit: contain; box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+    canvas { max-width: 100%; max-height: 68vh; border-radius: 8px; object-fit: contain; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -183,17 +224,17 @@
         </div>
         <div>
           <h1>Document Protector</h1>
-          <p>100% Offline &amp; Lokal · Tidak Ada Data yang Diunggah</p>
+          <p id="subtitleText">100% Offline &amp; Lokal · Tidak Ada Data yang Diunggah</p>
         </div>
       </div>
-      <span class="badge"><span class="badge-dot"></span>Offline Ready</span>
+      <span class="badge"><span class="badge-dot"></span><span id="badgeText">Offline Ready</span></span>
     </div>
   </header>
 
   <main>
     <section class="card panel-controls">
       <div>
-        <label class="section-title">1. Pilih Foto Dokumen</label>
+        <label class="section-title" id="sec1Title">1. Pilih Foto Dokumen</label>
         <label class="upload-box">
           <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
@@ -206,21 +247,21 @@
       <hr>
 
       <div>
-        <label class="section-title">2. Teks Verifikasi</label>
+        <label class="section-title" id="sec2Title">2. Teks Verifikasi</label>
         <div class="field">
-          <span class="field-label">Tujuan / Nama Platform</span>
+          <span class="field-label" id="lblPurpose">Tujuan / Nama Platform</span>
           <input type="text" id="purposeInput" value="HANYA UNTUK VERIFIKASI" placeholder="Misal: Verifikasi Akun Bank X">
         </div>
         <div class="row-2">
           <div>
-            <span class="field-label">Tanggal</span>
+            <span class="field-label" id="lblDate">Tanggal</span>
             <input type="text" id="dateInput">
           </div>
           <div>
-            <span class="field-label">Warna Teks &amp; Garis</span>
+            <span class="field-label" id="lblColor">Warna Teks &amp; Garis</span>
             <div class="color-wrap">
               <input type="color" id="colorInput" value="#ef4444">
-              <span id="colorHex" class="mono-val" style="color:#cbd5e1">#EF4444</span>
+              <span id="colorHex" class="mono-val" style="color:var(--text-soft)">#EF4444</span>
             </div>
           </div>
         </div>
@@ -230,45 +271,44 @@
 
       <div>
         <div class="flex-between">
-          <label class="section-title" style="margin:0">3. Gaya Stempel</label>
+          <label class="section-title" style="margin:0" id="sec3Title">3. Gaya Stempel</label>
           <select id="modeSelect">
-            <option value="tile">Pola Berulang (Anti-Crop)</option>
-            <option value="center">Stempel Tengah</option>
+            <option value="tile" id="optTile">Pola Berulang (Anti-Crop)</option>
+            <option value="center" id="optCenter">Stempel Tengah</option>
           </select>
         </div>
 
         <div class="field" style="margin-top:10px">
-          <div class="flex-between"><span class="field-label" style="margin:0">Ukuran Font</span><span id="sizeVal" class="mono-val">32px</span></div>
+          <div class="flex-between"><span class="field-label" style="margin:0" id="lblSize">Ukuran Font</span><span id="sizeVal" class="mono-val">32px</span></div>
           <input type="range" id="sizeInput" min="14" max="80" value="32">
         </div>
 
         <div class="field">
-          <div class="flex-between"><span class="field-label" style="margin:0">Transparansi Teks</span><span id="opacityVal" class="mono-val">35%</span></div>
+          <div class="flex-between"><span class="field-label" style="margin:0" id="lblOpacity">Transparansi Teks</span><span id="opacityVal" class="mono-val">35%</span></div>
           <input type="range" id="opacityInput" min="10" max="90" value="35">
         </div>
 
         <div class="field">
-          <div class="flex-between"><span class="field-label" style="margin:0">Kemiringan (Rotasi)</span><span id="angleVal" class="mono-val">-25°</span></div>
+          <div class="flex-between"><span class="field-label" style="margin:0" id="lblAngle">Kemiringan (Rotasi)</span><span id="angleVal" class="mono-val">-25°</span></div>
           <input type="range" id="angleInput" min="-45" max="45" value="-25">
         </div>
 
         <div class="field" id="gapControl">
-          <div class="flex-between"><span class="field-label" style="margin:0">Jarak Pola</span><span id="gapVal" class="mono-val">120px</span></div>
+          <div class="flex-between"><span class="field-label" style="margin:0" id="lblGap">Jarak Pola</span><span id="gapVal" class="mono-val">120px</span></div>
           <input type="range" id="gapInput" min="40" max="260" value="120">
         </div>
       </div>
 
-      <!-- Lapisan Anti-AI -->
       <div class="anti-ai-box">
-        <span class="section-title" style="margin:0; color:var(--emerald)">4. Proteksi Anti-AI / Anti-Edit</span>
+        <span class="section-title" style="margin:0; color:var(--emerald)" id="sec4Title">4. Proteksi Anti-AI / Anti-Edit</span>
 
         <label class="check-row">
           <input type="checkbox" id="meshCheck" checked>
-          <span>Jaring Garis Guilloché (bikin AI bingung)</span>
+          <span id="lblMesh">Jaring Garis Guilloché (bikin AI bingung)</span>
         </label>
         <div class="mesh-slider-wrap" id="meshOpacityControl">
           <div class="flex-between" style="margin-bottom:2px">
-            <span class="field-label" style="margin:0; font-size:11px">Transparansi Garis</span>
+            <span class="field-label" style="margin:0; font-size:11px" id="lblMeshOpacity">Transparansi Garis</span>
             <span id="meshOpacityVal" class="mono-val" style="font-size:11px">25%</span>
           </div>
           <input type="range" id="meshOpacityInput" min="5" max="90" value="25">
@@ -276,12 +316,12 @@
 
         <label class="check-row">
           <input type="checkbox" id="noiseCheck" checked>
-          <span>Noise / Grain Halus (anti clone-stamp)</span>
+          <span id="lblNoise">Noise / Grain Halus (anti clone-stamp)</span>
         </label>
 
         <label class="check-row">
           <input type="checkbox" id="blendCheck">
-          <span>Campur Warna Ekstrem (ubah warna jadi kontras)</span>
+          <span id="lblBlend">Campur Warna Ekstrem (ubah warna jadi kontras)</span>
         </label>
       </div>
 
@@ -289,19 +329,19 @@
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
         </svg>
-        Unduh Hasil (PNG)
+        <span id="downloadBtnText">Unduh Hasil (PNG)</span>
       </button>
     </section>
 
     <section class="card preview-card">
       <div class="flex-between" style="margin-bottom:10px">
-        <span class="section-title" style="margin:0">Pratinjau Langsung</span>
+        <span class="section-title" style="margin:0" id="previewTitle">Pratinjau Langsung</span>
         <span id="dimensionInfo" class="mono-val" style="color:var(--text-dim)">Belum ada gambar</span>
       </div>
       <div class="preview-stage">
         <div id="emptyState" class="empty-state">
-          <p>Unggah foto dokumen untuk mulai menambahkan watermark</p>
-          <small>Semua proses dilakukan 100% di perangkat Anda tanpa internet.</small>
+          <p id="emptyTitle">Unggah foto dokumen untuk mulai menambahkan watermark</p>
+          <small id="emptySub">Semua proses dilakukan 100% di perangkat Anda tanpa internet.</small>
         </div>
         <canvas id="canvas" class="hidden"></canvas>
       </div>
@@ -309,6 +349,189 @@
   </main>
 
   <script>
+    const I18N = {
+      id: {
+        subtitle: '100% Offline & Lokal · Tidak Ada Data yang Diunggah',
+        badge: 'Offline Ready',
+        sec1: '1. Pilih Foto Dokumen',
+        uploadHint: 'Klik untuk pilih foto (JPG / PNG / WebP)',
+        sec2: '2. Teks Verifikasi',
+        purpose: 'Tujuan / Nama Platform',
+        purposeDefault: 'HANYA UNTUK VERIFIKASI',
+        purposePlaceholder: 'Misal: Verifikasi Akun Bank X',
+        date: 'Tanggal',
+        color: 'Warna Teks & Garis',
+        sec3: '3. Gaya Stempel',
+        optTile: 'Pola Berulang (Anti-Crop)',
+        optCenter: 'Stempel Tengah',
+        size: 'Ukuran Font',
+        opacity: 'Transparansi Teks',
+        angle: 'Kemiringan (Rotasi)',
+        gap: 'Jarak Pola',
+        sec4: '4. Proteksi Anti-AI / Anti-Edit',
+        mesh: 'Jaring Garis Guilloché (bikin AI bingung)',
+        meshOpacity: 'Transparansi Garis',
+        noise: 'Noise / Grain Halus (anti clone-stamp)',
+        blend: 'Campur Warna Ekstrem (ubah warna jadi kontras)',
+        download: 'Unduh Hasil (PNG)',
+        preview: 'Pratinjau Langsung',
+        noImage: 'Belum ada gambar',
+        emptyTitle: 'Unggah foto dokumen untuk mulai menambahkan watermark',
+        emptySub: 'Semua proses dilakukan 100% di perangkat Anda tanpa internet.'
+      },
+      en: {
+        subtitle: '100% Offline & Local · No Data Uploaded',
+        badge: 'Offline Ready',
+        sec1: '1. Select Document Photo',
+        uploadHint: 'Click to select photo (JPG / PNG / WebP)',
+        sec2: '2. Verification Text',
+        purpose: 'Purpose / Platform Name',
+        purposeDefault: 'FOR VERIFICATION ONLY',
+        purposePlaceholder: 'e.g., Bank X Account Verification',
+        date: 'Date',
+        color: 'Text & Line Color',
+        sec3: '3. Stamp Style',
+        optTile: 'Repeating Pattern (Anti-Crop)',
+        optCenter: 'Center Stamp',
+        size: 'Font Size',
+        opacity: 'Text Opacity',
+        angle: 'Tilt (Rotation)',
+        gap: 'Pattern Spacing',
+        sec4: '4. Anti-AI / Anti-Edit Protection',
+        mesh: 'Guilloché Wave Mesh (confuses AI)',
+        meshOpacity: 'Line Opacity',
+        noise: 'Subtle Noise / Grain (anti clone-stamp)',
+        blend: 'Extreme Color Blend (high contrast)',
+        download: 'Download Result (PNG)',
+        preview: 'Live Preview',
+        noImage: 'No image selected',
+        emptyTitle: 'Upload a document photo to start adding a watermark',
+        emptySub: 'All processing runs 100% locally on your device without internet.'
+      },
+      ja: {
+        subtitle: '100% オフライン・ローカル処理 · データ送信なし',
+        badge: 'オフライン対応',
+        sec1: '1. 書類の写真を選択',
+        uploadHint: 'クリックして写真を選択 (JPG / PNG / WebP)',
+        sec2: '2. 認証用テキスト',
+        purpose: '用途 / プラットフォーム名',
+        purposeDefault: '本人確認専用',
+        purposePlaceholder: '例：〇〇銀行 口座開設用',
+        date: '日付',
+        color: '文字と線の色',
+        sec3: '3. スタンプ形式',
+        optTile: '繰り返しパターン (切り抜き防止)',
+        optCenter: '中央スタンプ',
+        size: '文字サイズ',
+        opacity: '文字の透明度',
+        angle: '傾き (回転)',
+        gap: 'パターンの間隔',
+        sec4: '4. AI・編集防止プロテクション',
+        mesh: 'ギヨシェ波線メッシュ (AI対策)',
+        meshOpacity: '線の透明度',
+        noise: '微細ノイズ / グレイン (複製対策)',
+        blend: '強コントラスト合成 (選択防止)',
+        download: '画像を保存 (PNG)',
+        preview: 'リアルタイムプレビュー',
+        noImage: '画像未選択',
+        emptyTitle: '書類の写真をアップロードして透かしを追加',
+        emptySub: 'すべての処理はインターネット不要で端末内で行われます。'
+      },
+      zh: {
+        subtitle: '100% 离线本地处理 · 不上传任何数据',
+        badge: '离线可用',
+        sec1: '1. 选择证件照片',
+        uploadHint: '点击选择照片 (JPG / PNG / WebP)',
+        sec2: '2. 验证文字',
+        purpose: '用途 / 平台名称',
+        purposeDefault: '仅限实名认证使用',
+        purposePlaceholder: '例如：某银行开户认证',
+        date: '日期',
+        color: '文字与线条颜色',
+        sec3: '3. 水印样式',
+        optTile: '平铺重复 (防裁剪)',
+        optCenter: '居中印章',
+        size: '字体大小',
+        opacity: '文字透明度',
+        angle: '倾斜角度',
+        gap: '图案间距',
+        sec4: '4. 防 AI / 防修改保护',
+        mesh: '防伪波纹网格 (干扰 AI)',
+        meshOpacity: '线条透明度',
+        noise: '细微噪点 / 颗粒 (防修图)',
+        blend: '高对比混合模式 (防抠图)',
+        download: '下载结果 (PNG)',
+        preview: '实时预览',
+        noImage: '尚未选择图片',
+        emptyTitle: '上传证件照片以开始添加水印',
+        emptySub: '所有处理均在本地设备上完成，无需联网。'
+      },
+      ar: {
+        subtitle: '100% بدون إنترنت ومحلي · لا يتم رفع أي بيانات',
+        badge: 'جاهز أوفلاين',
+        sec1: '1. اختر صورة المستند',
+        uploadHint: 'اضغط لاختيار صورة (JPG / PNG / WebP)',
+        sec2: '2. نص التحقق',
+        purpose: 'الغرض / اسم المنصة',
+        purposeDefault: 'للتحقق فقط',
+        purposePlaceholder: 'مثال: التحقق من حساب بنك X',
+        date: 'التاريخ',
+        color: 'لون النص والخطوط',
+        sec3: '3. نمط الختم',
+        optTile: 'نمط متكرر (ضد القص)',
+        optCenter: 'ختم في المنتصف',
+        size: 'حجم الخط',
+        opacity: 'شفافية النص',
+        angle: 'الميل (الدوران)',
+        gap: 'تباعد النمط',
+        sec4: '4. حماية ضد الذكاء الاصطناعي والتعديل',
+        mesh: 'شبكة خطوط غيلوشيه (تربك الذكاء الاصطناعي)',
+        meshOpacity: 'شفافية الخطوط',
+        noise: 'تشويش خفيف (ضد أداة الاستنساخ)',
+        blend: 'دمج ألوان قوي (تباين عالٍ)',
+        download: 'تحميل النتيجة (PNG)',
+        preview: 'معاينة مباشرة',
+        noImage: 'لم يتم اختيار صورة',
+        emptyTitle: 'ارفع صورة المستند لبدء إضافة العلامة المائية',
+        emptySub: 'تتم جميع العمليات محلياً على جهازك بدون إنترنت.'
+      }
+    };
+
+    const sysLang = (navigator.language || 'id').toLowerCase().slice(0, 2);
+    const activeLang = I18N[sysLang] ? sysLang : 'id';
+    const t = I18N[activeLang];
+
+    document.documentElement.lang = activeLang;
+    if (activeLang === 'ar') document.documentElement.dir = 'rtl';
+
+    document.getElementById('subtitleText').textContent = t.subtitle;
+    document.getElementById('badgeText').textContent = t.badge;
+    document.getElementById('sec1Title').textContent = t.sec1;
+    document.getElementById('fileNameLabel').textContent = t.uploadHint;
+    document.getElementById('sec2Title').textContent = t.sec2;
+    document.getElementById('lblPurpose').textContent = t.purpose;
+    document.getElementById('purposeInput').value = t.purposeDefault;
+    document.getElementById('purposeInput').placeholder = t.purposePlaceholder;
+    document.getElementById('lblDate').textContent = t.date;
+    document.getElementById('lblColor').textContent = t.color;
+    document.getElementById('sec3Title').textContent = t.sec3;
+    document.getElementById('optTile').textContent = t.optTile;
+    document.getElementById('optCenter').textContent = t.optCenter;
+    document.getElementById('lblSize').textContent = t.size;
+    document.getElementById('lblOpacity').textContent = t.opacity;
+    document.getElementById('lblAngle').textContent = t.angle;
+    document.getElementById('lblGap').textContent = t.gap;
+    document.getElementById('sec4Title').textContent = t.sec4;
+    document.getElementById('lblMesh').textContent = t.mesh;
+    document.getElementById('lblMeshOpacity').textContent = t.meshOpacity;
+    document.getElementById('lblNoise').textContent = t.noise;
+    document.getElementById('lblBlend').textContent = t.blend;
+    document.getElementById('downloadBtnText').textContent = t.download;
+    document.getElementById('previewTitle').textContent = t.preview;
+    document.getElementById('dimensionInfo').textContent = t.noImage;
+    document.getElementById('emptyTitle').textContent = t.emptyTitle;
+    document.getElementById('emptySub').textContent = t.emptySub;
+
     const els = {
       imageInput: document.getElementById('imageInput'),
       fileNameLabel: document.getElementById('fileNameLabel'),
@@ -412,7 +635,7 @@
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(currentImage, 0, 0, w, h);
 
-      const purpose = (els.purposeInput.value || 'HANYA UNTUK VERIFIKASI').trim();
+      const purpose = (els.purposeInput.value || t.purposeDefault).trim();
       const dateStr = (els.dateInput.value || '').trim();
       const watermarkText = dateStr ? `${purpose} • ${dateStr}` : purpose;
 
