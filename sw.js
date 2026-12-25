@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doc-protector-v4';
+const CACHE_NAME = 'doc-protector-v1';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
