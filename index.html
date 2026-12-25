@@ -31,7 +31,6 @@
       line-height: 1.4;
     }
 
-    /* Header */
     header {
       border-bottom: 1px solid var(--border);
       background: rgba(15, 23, 42, 0.85);
@@ -68,7 +67,6 @@
     }
     .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
 
-    /* Layout */
     main {
       max-width: 1152px; width: 100%; margin: 0 auto;
       padding: 20px 16px; flex: 1;
@@ -94,7 +92,6 @@
     }
     hr { border: 0; border-top: 1px solid var(--border); }
 
-    /* Upload Box */
     .upload-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       height: 92px; border: 2px dashed #334155; border-radius: 12px;
@@ -105,7 +102,6 @@
     .upload-box svg { width: 24px; height: 24px; color: var(--text-dim); margin-bottom: 4px; }
     .upload-box span { font-size: 12px; color: #cbd5e1; font-weight: 500; word-break: break-all; }
 
-    /* Inputs */
     .field { margin-bottom: 12px; }
     .field:last-child { margin-bottom: 0; }
     .field-label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
@@ -132,7 +128,23 @@
 
     input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
 
-    /* Button */
+    .anti-ai-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #cbd5e1; cursor: pointer; user-select: none;
+    }
+    .check-row input[type="checkbox"] {
+      accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer;
+    }
+
     .btn-download {
       width: 100%; padding: 11px 16px; border-radius: 12px; border: 0;
       background: var(--emerald-btn); color: #022c22; font-weight: 700; font-size: 14px;
@@ -142,7 +154,6 @@
     .btn-download:hover:not(:disabled) { background: var(--emerald); }
     .btn-download:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; }
 
-    /* Preview Area */
     .preview-card { display: flex; flex-direction: column; min-height: 400px; }
     .preview-stage {
       flex: 1; background: var(--bg-input); border: 1px solid var(--border);
@@ -176,7 +187,6 @@
   </header>
 
   <main>
-    <!-- Panel Kontrol -->
     <section class="card panel-controls">
       <div>
         <label class="section-title">1. Pilih Foto Dokumen</label>
@@ -244,6 +254,23 @@
         </div>
       </div>
 
+      <!-- Lapisan Anti-AI -->
+      <div class="anti-ai-box">
+        <span class="section-title" style="margin:0; color:var(--emerald)">4. Proteksi Anti-AI / Anti-Edit</span>
+        <label class="check-row">
+          <input type="checkbox" id="meshCheck" checked>
+          <span>Jaring Garis Guilloché (bikin AI bingung)</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="noiseCheck" checked>
+          <span>Noise / Grain Halus (anti clone-stamp)</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="blendCheck" checked>
+          <span>Campur Warna (sulit diseleksi Photoshop)</span>
+        </label>
+      </div>
+
       <button id="downloadBtn" class="btn-download" disabled>
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
@@ -252,7 +279,6 @@
       </button>
     </section>
 
-    <!-- Area Preview -->
     <section class="card preview-card">
       <div class="flex-between" style="margin-bottom:10px">
         <span class="section-title" style="margin:0">Pratinjau Langsung</span>
@@ -286,6 +312,9 @@
       gapInput: document.getElementById('gapInput'),
       gapVal: document.getElementById('gapVal'),
       gapControl: document.getElementById('gapControl'),
+      meshCheck: document.getElementById('meshCheck'),
+      noiseCheck: document.getElementById('noiseCheck'),
+      blendCheck: document.getElementById('blendCheck'),
       downloadBtn: document.getElementById('downloadBtn'),
       canvas: document.getElementById('canvas'),
       emptyState: document.getElementById('emptyState'),
@@ -325,6 +354,37 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    function drawGuillocheMesh(w, h, colorHex, opacity, scale) {
+      ctx.save();
+      ctx.strokeStyle = hexToRgba(colorHex, Math.min(0.45, opacity * 0.7));
+      ctx.lineWidth = Math.max(1, 1.2 * scale);
+      const step = Math.max(24, 38 * scale);
+
+      for (let y = -step; y < h + step; y += step) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 12) {
+          const wave = Math.sin((x / (50 * scale)) + y * 0.05) * (10 * scale);
+          if (x === 0) ctx.moveTo(x, y + wave);
+          else ctx.lineTo(x, y + wave);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawAntiAiNoise(w, h) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const strength = 14;
+      for (let i = 0; i < d.length; i += 4) {
+        const n = (Math.random() - 0.5) * strength;
+        d[i] = Math.min(255, Math.max(0, d[i] + n));
+        d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + n));
+        d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + n));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
     function renderWatermark() {
       if (!currentImage) return;
       const w = currentImage.width;
@@ -347,11 +407,25 @@
       const mode = els.modeSelect.value;
       const gap = Math.round(Number(els.gapInput.value) * scale);
 
+      // Lapisan 1: Noise halus (merusak pola clone stamp AI)
+      if (els.noiseCheck.checked) {
+        drawAntiAiNoise(w, h);
+      }
+
+      // Lapisan 2: Jaring garis bergelombang (Guilloche)
+      if (els.meshCheck.checked) {
+        drawGuillocheMesh(w, h, els.colorInput.value, opacity, scale);
+      }
+
+      // Lapisan 3: Teks Watermark (+ opsi blending warna)
       ctx.save();
       ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      if (els.blendCheck.checked) {
+        ctx.globalCompositeOperation = 'difference';
+      }
 
       if (mode === 'center') {
         ctx.translate(w / 2, h / 2);
@@ -383,7 +457,8 @@
     [
       els.purposeInput, els.dateInput, els.colorInput,
       els.modeSelect, els.sizeInput, els.opacityInput,
-      els.angleInput, els.gapInput
+      els.angleInput, els.gapInput,
+      els.meshCheck, els.noiseCheck, els.blendCheck
     ].forEach(el => {
       el.addEventListener('input', () => {
         els.colorHex.textContent = els.colorInput.value.toUpperCase();
