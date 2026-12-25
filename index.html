@@ -20,13 +20,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-  <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
+
     body {
       background-color: var(--bg-body);
       color: var(--text-main);
@@ -502,6 +496,14 @@
       link.href = els.canvas.toDataURL('image/png', 1.0);
       link.click();
     });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
