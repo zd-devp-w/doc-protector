@@ -263,6 +263,10 @@
               <input type="color" id="colorInput" value="#ef4444">
               <span id="colorHex" class="mono-val" style="color:var(--text-soft)">#EF4444</span>
             </div>
+          <div class="field" style="margin-top:12px;">
+          <span class="field-label" id="lblTime">Jam (Otomatis)</span>
+          <input type="text" id="timeInput" readonly style="cursor:not-allowed; opacity:0.8; color:var(--cyan); font-family:ui-monospace, monospace;">
+        </div>
           </div>
         </div>
       </div>
@@ -364,6 +368,7 @@
         purposePlaceholder: 'Misal: Verifikasi Akun Bank X',
         date: 'Tanggal',
         color: 'Warna Teks & Garis',
+        time: 'Jam (Otomatis)',
         sec3: '3. Gaya Stempel',
         optTile: 'Pola Berulang (Anti-Crop)',
         optCenter: 'Stempel Tengah',
@@ -393,6 +398,7 @@
         purposePlaceholder: 'e.g., Bank X Account Verification',
         date: 'Date',
         color: 'Text & Line Color',
+        time: 'Time (Auto)',
         sec3: '3. Stamp Style',
         optTile: 'Repeating Pattern (Anti-Crop)',
         optCenter: 'Center Stamp',
@@ -422,6 +428,7 @@
         purposePlaceholder: '例：〇〇銀行 口座開設用',
         date: '日付',
         color: '文字と線の色',
+        time: '時刻 (自動)',
         sec3: '3. スタンプ形式',
         optTile: '繰り返しパターン (切り抜き防止)',
         optCenter: '中央スタンプ',
@@ -451,6 +458,7 @@
         purposePlaceholder: '例如：某银行开户认证',
         date: '日期',
         color: '文字与线条颜色',
+        time: '时间 (自动)',
         sec3: '3. 水印样式',
         optTile: '平铺重复 (防裁剪)',
         optCenter: '居中印章',
@@ -480,6 +488,7 @@
         purposePlaceholder: 'مثال: التحقق من حساب بنك X',
         date: 'التاريخ',
         color: 'لون النص والخطوط',
+        time: 'الوقت (تلقائي)',
         sec3: '3. نمط الختم',
         optTile: 'نمط متكرر (ضد القص)',
         optCenter: 'ختم في المنتصف',
@@ -517,6 +526,7 @@
     document.getElementById('purposeInput').placeholder = t.purposePlaceholder;
     document.getElementById('lblDate').textContent = t.date;
     document.getElementById('lblColor').textContent = t.color;
+    document.getElementById('lblTime').textContent = t.time;
     document.getElementById('sec3Title').textContent = t.sec3;
     document.getElementById('optTile').textContent = t.optTile;
     document.getElementById('optCenter').textContent = t.optCenter;
@@ -569,7 +579,21 @@
 
     const today = new Date();
     els.dateInput.value = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+    function getFormattedTime() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
 
+    function updateAutoTime() {
+      const timeStr = getFormattedTime();
+      if (els.timeInput.value !== timeStr) {
+        els.timeInput.value = timeStr;
+        if (currentImage) renderWatermark();
+      }
+    }
+
+    updateAutoTime();
+    setInterval(updateAutoTime, 10000); // cek otomatis tiap 10 detik
     els.imageInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -640,8 +664,10 @@
 
       const purpose = (els.purposeInput.value || t.purposeDefault).trim();
       const dateStr = (els.dateInput.value || '').trim();
-      const watermarkText = dateStr ? `${purpose} • ${dateStr}` : purpose;
-
+     const dateStr = (els.dateInput.value || '').trim();
+      const timeStr = getFormattedTime();
+      const meta = dateStr ? `${dateStr} ${timeStr}` : timeStr;
+      const watermarkText = `${purpose} • ${meta}`;
       const scale = Math.max(w, h) / 1000;
       const fontSize = Math.round(Number(els.sizeInput.value) * scale);
       const opacity = Number(els.opacityInput.value) / 100;
