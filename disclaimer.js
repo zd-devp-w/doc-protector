@@ -37,8 +37,8 @@
 
   const box = document.createElement('div');
   box.style.cssText = `
-    background: var(--emerald-bg);
-    border: 1px solid var(--emerald-border);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.45);
     border-radius: 12px;
     padding: 12px 16px;
     font-size: 12px;
@@ -50,7 +50,7 @@
   titleEl.textContent = d.title + ':';
   titleEl.style.cssText = `
     font-weight: 700;
-    color: var(--emerald);
+    color: #ef4444;
     margin-bottom: 4px;
     font-size: 12px;
     text-transform: uppercase;
