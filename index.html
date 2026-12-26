@@ -722,6 +722,41 @@
       link.href = els.canvas.toDataURL('image/png', 1.0);
       link.click();
     });
+    // === DETEKSI ONLINE / OFFLINE REAL-TIME ===
+    const badge = document.querySelector('.badge');
+    const badgeDot = document.querySelector('.badge-dot');
+    const badgeText = document.getElementById('badgeText');
+
+    const STATUS_TEXT = {
+      id: { online: 'Online', offline: 'Offline' },
+      en: { online: 'Online', offline: 'Offline' },
+      ja: { online: 'オンライン', offline: 'オフライン' },
+      zh: { online: '在线', offline: '离线' },
+      ar: { online: 'متصل', offline: 'غير متصل' }
+    };
+    const st = STATUS_TEXT[activeLang] || STATUS_TEXT.id;
+
+    function updateNetworkStatus() {
+      if (!badge || !badgeDot || !badgeText) return;
+
+      if (navigator.onLine) {
+        badgeText.textContent = st.online;
+        badge.style.color = '#10b981';
+        badge.style.background = 'rgba(16, 185, 129, 0.12)';
+        badge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
+        badgeDot.style.background = '#10b981';
+      } else {
+        badgeText.textContent = st.offline;
+        badge.style.color = '#f59e0b';
+        badge.style.background = 'rgba(245, 158, 11, 0.12)';
+        badge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+        badgeDot.style.background = '#f59e0b';
+      }
+    }
+
+    updateNetworkStatus();
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
   </script>
 
   <script>
